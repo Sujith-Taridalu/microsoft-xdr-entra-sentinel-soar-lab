@@ -1,0 +1,164 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "defaultValue": "law-cross-siem-lab"
+    },
+    "alertRuleId": {
+      "type": "string",
+      "defaultValue": "abf110c0-1008-4862-82ca-393099eca766"
+    },
+    "automationRuleId": {
+      "type": "string",
+      "defaultValue": "21cf0571-2659-485b-8295-a1444d68093e"
+    },
+    "automationExpirationUtc": {
+      "type": "string",
+      "defaultValue": "2026-08-09T00:00:00Z"
+    }
+  },
+  "variables": {
+    "analyticsRuleResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces/providers/alertRules', parameters('workspaceName'), 'Microsoft.SecurityInsights', parameters('alertRuleId'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-09-01",
+      "name": "[parameters('alertRuleId')]",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "LAB- IDN-001 Repeated Failed Sign-ins",
+        "description": "Detects three or more failed sign-ins within ten minutes for identities explicitly listed in the synthetic lab watchlist.",
+        "enabled": true,
+        "severity": "Medium",
+        "query": "let DetectionWindow = 10m;\nlet FailureThreshold = 3;\nlet LabIdentities =\n    _GetWatchlist(\"lab-identity-scope\")\n    | summarize by NormalizedUser = tolower(tostring(SearchKey));\nSigninLogs\n| where TimeGenerated >= ago(DetectionWindow)\n| where tostring(ResultType) != \"0\"\n| where isnotempty(UserPrincipalName)\n| extend NormalizedUser = tolower(UserPrincipalName)\n| lookup kind=inner LabIdentities on NormalizedUser\n| summarize\n    FailureCount = count(),\n    DistinctSourceIPs = dcount(IPAddress),\n    Applications = make_set(AppDisplayName, 5),\n    ResultCodes = make_set(tostring(ResultType), 5),\n    FirstSeen = min(TimeGenerated),\n    LastSeen = max(TimeGenerated)\n  by UserPrincipalName, NormalizedUser\n| where FailureCount >= FailureThreshold\n| extend AccountCustomEntity = UserPrincipalName\n| project FirstSeen, LastSeen, UserPrincipalName, FailureCount, DistinctSourceIPs, Applications, ResultCodes, AccountCustomEntity",
+        "queryFrequency": "PT5M",
+        "queryPeriod": "PT10M",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": true,
+        "suppressionDuration": "PT30M",
+        "tactics": [
+          "CredentialAccess"
+        ],
+        "techniques": [
+          "T1110"
+        ],
+        "customDetails": {
+          "FailureCount": "FailureCount",
+          "DistinctSourceIPs": "DistinctSourceIPs"
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "UserPrincipalName"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT1H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "apiVersion": "2024-03-01",
+      "name": "[parameters('automationRuleId')]",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspaceName'))]",
+      "dependsOn": [
+        "[variables('analyticsRuleResourceId')]"
+      ],
+      "properties": {
+        "displayName": "LAB- SOAR-001 Safe Identity Incident Triage",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "expirationTimeUtc": "[parameters('automationExpirationUtc')]",
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentRelatedAnalyticRuleIds",
+                "operator": "Contains",
+                "propertyValues": [
+                  "[variables('analyticsRuleResourceId')]"
+                ]
+              }
+            },
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentTitle",
+                "operator": "Contains",
+                "propertyValues": [
+                  "LAB- IDN-001"
+                ]
+              }
+            }
+          ]
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "ModifyProperties",
+            "actionConfiguration": {
+              "status": "Active",
+              "labels": [
+                {
+                  "labelName": "LAB-AUTO-ENRICHED"
+                }
+              ]
+            }
+          },
+          {
+            "order": 2,
+            "actionType": "AddIncidentTask",
+            "actionConfiguration": {
+              "title": "Validate synthetic identity scope",
+              "description": "Confirm the account entity remains in lab-identity-scope before any response action. Fail closed if scope cannot be verified."
+            }
+          },
+          {
+            "order": 3,
+            "actionType": "AddIncidentTask",
+            "actionConfiguration": {
+              "title": "Review failed sign-in context",
+              "description": "Review timestamps, result codes, source-IP count, and application context. No identity or device containment is authorized automatically."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "analyticsRuleResourceId": {
+      "type": "string",
+      "value": "[variables('analyticsRuleResourceId')]"
+    },
+    "automationRuleResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.OperationalInsights/workspaces/providers/automationRules', parameters('workspaceName'), 'Microsoft.SecurityInsights', parameters('automationRuleId'))]"
+    }
+  }
+}

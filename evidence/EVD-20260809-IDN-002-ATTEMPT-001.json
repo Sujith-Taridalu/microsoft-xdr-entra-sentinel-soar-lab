@@ -1,0 +1,94 @@
+{
+  "evidence_id": "EVD-20260809-IDN-002-ATTEMPT-001",
+  "recorded_at_utc": "2026-08-09T21:28:53Z",
+  "artifact_type": "sanitized_privileged_role_detection_validation_attempt",
+  "related_record_ids": [
+    "IDN-002",
+    "SOAR-001",
+    "RUN-20260809-IDN-002-POS-001",
+    "RUN-20260809-IDN-002-BEN-001"
+  ],
+  "result": "source_and_cleanup_validated_downstream_not_delivered",
+  "authorization": {
+    "log_categories": [
+      "AuditLogs"
+    ],
+    "maximum_route_duration_hours": 24,
+    "maximum_additional_cost_usd": 1.0,
+    "test_scope": "one synthetic non-admin identity"
+  },
+  "guardrails": {
+    "workspace_daily_cap_gb": 0.1,
+    "workspace_retention_days": 30,
+    "other_log_categories_enabled": false,
+    "other_destinations_enabled": false,
+    "automatic_disruptive_actions_enabled": false,
+    "additional_privileged_retry_after_second_attempt": false
+  },
+  "source_controls": {
+    "baseline_active_roles": 0,
+    "attempts": 2,
+    "first_attempt": {
+      "assignment_event_utc": "2026-08-09T02:22:16Z",
+      "removal_event_utc": "2026-08-09T02:31:28Z",
+      "privilege_duration_seconds": 552,
+      "authoritative_add_record_present": true,
+      "authoritative_remove_record_present": true
+    },
+    "mature_route_retry": {
+      "assignment_event_utc": "2026-08-09T03:42:53Z",
+      "removal_event_utc": "2026-08-09T03:49:09Z",
+      "privilege_duration_seconds": 376,
+      "authoritative_add_record_present": true,
+      "authoritative_remove_record_present": true
+    },
+    "final_active_roles": 0,
+    "rollback_passed": true
+  },
+  "sentinel_validation": {
+    "fixed_event_window_start_utc": "2026-08-09T03:40:00Z",
+    "fixed_event_window_end_utc": "2026-08-09T04:00:00Z",
+    "final_checkpoint_utc": "2026-08-09T20:55:11Z",
+    "role_management_records": 0,
+    "add_records": 0,
+    "remove_records": 0,
+    "exact_detection_rows": 0,
+    "alerts_created": 0,
+    "incidents_created": 0,
+    "safe_soar_executions": 0,
+    "passed": false,
+    "conclusion": "The authoritative Entra source events did not reach the delegated Sentinel workspace during the authorized session."
+  },
+  "detection_engineering_output": {
+    "event_lookback_hours": 2,
+    "new_ingestion_window_minutes": 10,
+    "query_frequency_minutes": 5,
+    "suppression_duration_minutes": 30,
+    "exact_core_directory_operation_filter": true,
+    "pim_workflow_noise_excluded": true,
+    "live_detection_claim_allowed": false
+  },
+  "cleanup": {
+    "automation_rule_deleted": true,
+    "analytics_rule_disabled_before_deletion": true,
+    "analytics_rule_deleted": true,
+    "diagnostic_setting_deleted": true,
+    "post_teardown_diagnostic_state": "No diagnostic settings defined",
+    "final_identity_active_roles": 0,
+    "route_duration_hours_upper_bound": 19.5,
+    "route_within_authorized_window": true
+  },
+  "cost": {
+    "exact_billed_cost_available": false,
+    "claim": "No exact cost claimed; the verified daily cap and authorized additional-cost ceiling remained in force."
+  },
+  "sanitization": {
+    "user_principal_names_removed": true,
+    "tenant_ids_removed": true,
+    "subscription_ids_removed": true,
+    "object_ids_removed": true,
+    "correlation_ids_removed": true,
+    "ip_addresses_removed": true,
+    "raw_logs_and_screenshots_excluded": true
+  }
+}

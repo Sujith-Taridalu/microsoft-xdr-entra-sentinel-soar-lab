@@ -1,0 +1,5 @@
+detection_id,name,platform,source_table,status,rule_version,attack_techniques,positive_simulation_id,benign_simulation_id,evidence_ref
+IDN-001,Repeated failed sign-ins,microsoft_sentinel,SigninLogs,validated,0.3.0,T1110,SIM-IDN-001-POS,SIM-IDN-001-BEN,evidence/EVD-20260809-IDN-001-SUPPRESSION-001.json
+IDN-002,Directory role assignment,microsoft_sentinel,AuditLogs,planned,0.3.0,T1098.003,SIM-IDN-002-POS,SIM-IDN-002-BEN,
+EDR-001,Suspicious PowerShell execution,defender_xdr,DeviceProcessEvents,license_gated,0.1.0,T1059.001,SIM-EDR-001-POS,SIM-EDR-001-BEN,
+XDR-001,Identity and endpoint correlation,microsoft_sentinel,SigninLogs+DeviceProcessEvents,license_gated,0.1.0,T1110+T1059.001,SIM-XDR-001-POS,SIM-XDR-001-BEN,

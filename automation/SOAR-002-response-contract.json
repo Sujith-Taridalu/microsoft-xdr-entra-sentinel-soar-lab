@@ -1,0 +1,30 @@
+{
+  "automation_id": "SOAR-002",
+  "status": "design_only",
+  "trigger": "manual_incident_action",
+  "required_inputs": [
+    "incident_id",
+    "lab_asset_id",
+    "evidence_summary",
+    "selected_response",
+    "approver",
+    "approval_timestamp_utc",
+    "rollback_owner",
+    "rollback_deadline_utc"
+  ],
+  "allowed_responses": [
+    "disable_dedicated_test_user",
+    "revoke_dedicated_test_user_sessions",
+    "isolate_disposable_endpoint"
+  ],
+  "required_cleanup": [
+    "restore_identity_or_endpoint",
+    "verify_health_or_access",
+    "record_restoration_timestamp",
+    "attach_sanitized_evidence"
+  ],
+  "human_approval_required": true,
+  "fail_closed": true,
+  "deployable_template_present": false
+}
+

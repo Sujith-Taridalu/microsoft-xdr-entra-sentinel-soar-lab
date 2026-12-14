@@ -1,0 +1,6 @@
+evidence_id,artifact_type,related_record_id,public_path,sha256,redacted,recorded_at_utc
+EVD-20260808-LIGHTHOUSE-001,sanitized_cross_tenant_access_validation,AST-LIGHTHOUSE-001,evidence/EVD-20260808-LIGHTHOUSE-001.json,45a0986d69e6e90a5c5dbc40930c87e3f3916426ddaabf81d915e9d31add2afa,true,2026-08-08T19:13:37Z
+EVD-20260808-ENTRA-LOG-001,sanitized_identity_telemetry_validation,AST-ENTRA-ROUTE-001,evidence/EVD-20260808-ENTRA-LOG-001.json,0443a3fef3d1825983e8dbf51a63b3b63b6d9717bec9696e3a0129f13bb5be56,true,2026-08-08T20:52:47Z
+EVD-20260808-IDN-001-SOAR-001,sanitized_identity_detection_and_soar_validation,IDN-001,evidence/EVD-20260808-IDN-001-SOAR-001.json,748493dcc870c3127ad5110e9a4b6e0dd18c1d268af05da5a9d688c5e129317b,true,2026-08-08T22:31:43Z
+EVD-20260809-IDN-001-SUPPRESSION-001,sanitized_identity_suppression_validation,IDN-001,evidence/EVD-20260809-IDN-001-SUPPRESSION-001.json,cf0777781d3ffba66fc27dcb2971c45b4629c5e98a00f5ca33019d6e457f17e1,true,2026-08-09T01:44:45Z
+EVD-20260809-IDN-002-ATTEMPT-001,sanitized_privileged_role_detection_validation_attempt,IDN-002,evidence/EVD-20260809-IDN-002-ATTEMPT-001.json,483c2558e442ca9df7fe81fb90990000d0ed245c6c3a3f7beab5b402f3f14a89,true,2026-08-09T21:28:53Z

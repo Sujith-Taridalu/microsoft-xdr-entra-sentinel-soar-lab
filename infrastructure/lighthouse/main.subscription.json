@@ -1,0 +1,94 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2018-05-01/subscriptionDeploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "managingTenantId": {
+      "type": "string",
+      "metadata": {
+        "description": "Managing Entra tenant ID; runtime only."
+      }
+    },
+    "operatorPrincipalId": {
+      "type": "string",
+      "metadata": {
+        "description": "P2 Azure operator group object ID; runtime only."
+      }
+    },
+    "roleDefinitionId": {
+      "type": "string",
+      "metadata": {
+        "description": "Monitoring Contributor built-in role definition ID."
+      }
+    },
+    "resourceGroupName": {
+      "type": "string",
+      "defaultValue": "rg-cross-siem-lab"
+    },
+    "registrationName": {
+      "type": "string",
+      "defaultValue": "SOC identity lab - Sentinel monitoring"
+    }
+  },
+  "variables": {
+    "definitionGuid": "[guid(subscription().subscriptionId, parameters('resourceGroupName'), parameters('registrationName'))]",
+    "definitionResourceId": "[subscriptionResourceId('Microsoft.ManagedServices/registrationDefinitions', variables('definitionGuid'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.ManagedServices/registrationDefinitions",
+      "apiVersion": "2022-10-01",
+      "name": "[variables('definitionGuid')]",
+      "properties": {
+        "registrationDefinitionName": "[parameters('registrationName')]",
+        "description": "Resource-group-only monitoring access for the dedicated P2 lab operator group.",
+        "managedByTenantId": "[parameters('managingTenantId')]",
+        "authorizations": [
+          {
+            "principalId": "[parameters('operatorPrincipalId')]",
+            "principalIdDisplayName": "SOC-LAB-AZURE-OPERATORS-P2",
+            "roleDefinitionId": "[parameters('roleDefinitionId')]"
+          }
+        ]
+      }
+    },
+    {
+      "type": "Microsoft.Resources/deployments",
+      "apiVersion": "2022-09-01",
+      "name": "lighthouse-rg-assignment",
+      "resourceGroup": "[parameters('resourceGroupName')]",
+      "dependsOn": [
+        "[variables('definitionResourceId')]"
+      ],
+      "properties": {
+        "expressionEvaluationOptions": {
+          "scope": "inner"
+        },
+        "mode": "Incremental",
+        "template": {
+          "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+          "contentVersion": "1.0.0.0",
+          "parameters": {
+            "registrationDefinitionResourceId": {
+              "type": "string"
+            }
+          },
+          "resources": [
+            {
+              "type": "Microsoft.ManagedServices/registrationAssignments",
+              "apiVersion": "2022-10-01",
+              "name": "[guid(parameters('registrationDefinitionResourceId'))]",
+              "properties": {
+                "registrationDefinitionId": "[parameters('registrationDefinitionResourceId')]"
+              }
+            }
+          ]
+        },
+        "parameters": {
+          "registrationDefinitionResourceId": {
+            "value": "[variables('definitionResourceId')]"
+          }
+        }
+      }
+    }
+  ]
+}

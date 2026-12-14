@@ -1,0 +1,78 @@
+{
+  "evidence_id": "EVD-20260808-IDN-001-SOAR-001",
+  "recorded_at_utc": "2026-08-08T22:31:43Z",
+  "artifact_type": "sanitized_identity_detection_and_soar_validation",
+  "related_record_ids": [
+    "IDN-001",
+    "SOAR-001",
+    "RUN-20260808-IDN-001-BEN-001",
+    "RUN-20260808-IDN-001-POS-001"
+  ],
+  "result": "validated_with_duplicate_incident_tuning_finding",
+  "authorization": {
+    "log_categories": [
+      "AuditLogs",
+      "SignInLogs"
+    ],
+    "maximum_route_duration_hours": 24,
+    "maximum_additional_cost_usd": 1.0,
+    "test_scope": "one synthetic non-admin identity"
+  },
+  "guardrails": {
+    "workspace_daily_cap_gb": 0.1,
+    "workspace_retention_days": 30,
+    "watchlist_distinct_identities": 1,
+    "other_log_categories_enabled": false,
+    "other_destinations_enabled": false,
+    "automatic_disruptive_actions_enabled": false
+  },
+  "benign_control": {
+    "scoped_failure_count": 1,
+    "detection_rows": 0,
+    "passed": true
+  },
+  "positive_control": {
+    "scoped_failure_count": 3,
+    "window_minutes": 10,
+    "exact_kql_result_rows": 1,
+    "first_event_utc": "2026-08-08T21:51:39.289Z",
+    "last_event_utc": "2026-08-08T21:55:04.058Z",
+    "alert_created_utc": "2026-08-08T21:56:52.322Z",
+    "event_to_alert_seconds": 108.264,
+    "passed": true
+  },
+  "incident_and_soar": {
+    "expected_incidents": 1,
+    "observed_distinct_incidents": 2,
+    "unexpected_duplicate_incidents": 1,
+    "severity": "Medium",
+    "status_set_active": true,
+    "tag_added": "LAB-AUTO-ENRICHED",
+    "analyst_tasks_created": 2,
+    "alert_to_first_incident_seconds": 17.428,
+    "playbook_executed": false,
+    "identity_or_device_state_changed": false,
+    "tuning_action": "Enable thirty-minute rule suppression before the next live deployment."
+  },
+  "cleanup": {
+    "analytics_rule_disabled_before_deletion": true,
+    "analytics_rule_deleted": true,
+    "automation_rule_deleted": true,
+    "diagnostic_setting_deleted": true,
+    "post_teardown_diagnostic_state": "No diagnostic settings defined",
+    "incidents_closed_as_benign_positive": 2,
+    "route_within_authorized_window": true
+  },
+  "cost": {
+    "exact_billed_cost_available": false,
+    "claim": "No exact cost claimed; the verified daily cap and authorized additional-cost ceiling remained in force."
+  },
+  "sanitization": {
+    "user_principal_names_removed": true,
+    "tenant_ids_removed": true,
+    "subscription_ids_removed": true,
+    "object_ids_removed": true,
+    "ip_addresses_removed": true,
+    "raw_logs_and_screenshots_excluded": true
+  }
+}

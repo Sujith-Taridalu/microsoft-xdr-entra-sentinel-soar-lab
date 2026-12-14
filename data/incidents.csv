@@ -1,0 +1,4 @@
+incident_id,run_id,case_type,created_at_utc,automation_started_at_utc,tasks_created_at_utc,approval_recorded_at_utc,response_completed_at_utc,restoration_verified_at_utc,disposition,cleanup_verified,evidence_ref,case_report_ref
+INC-IDN-001-001,RUN-20260808-IDN-001-POS-001,identity,2026-08-08T21:57:09.750Z,,,,,,benign_positive_authorized_synthetic,true,evidence/EVD-20260808-IDN-001-SOAR-001.json,incident-cases/IDN-001-REPEATED-FAILED-SIGNINS.md
+INC-IDN-001-DUP-001,RUN-20260808-IDN-001-POS-001,identity,,,,,,,duplicate_scheduled_run_closed_benign_positive,true,evidence/EVD-20260808-IDN-001-SOAR-001.json,incident-cases/IDN-001-REPEATED-FAILED-SIGNINS.md
+INC-IDN-001-SUP-001,RUN-20260809-IDN-001-SUP-001,identity,2026-08-09T00:52:11Z,,,,,,benign_positive_authorized_synthetic_suppression_validated,true,evidence/EVD-20260809-IDN-001-SUPPRESSION-001.json,incident-cases/IDN-001-REPEATED-FAILED-SIGNINS.md

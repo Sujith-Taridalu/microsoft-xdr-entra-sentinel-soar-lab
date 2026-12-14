@@ -1,0 +1,26 @@
+flowchart LR
+    USER["One synthetic non-admin identity"]
+    TESTS["Controls: 1 isolated failure / 3 failures in 10 minutes"]
+    LOGS["Microsoft Entra SigninLogs"]
+    ROUTE["Bounded diagnostic route - retired after validation"]
+    LAW["Cost-capped Log Analytics workspace"]
+    SCOPE["Fail-closed one-identity watchlist"]
+    KQL["IDN-001 scheduled KQL"]
+    INCIDENT["Medium Sentinel incident"]
+    SOAR["Native SOAR: tag, In progress, 2 tasks"]
+    ANALYST["Analyst closes authorized benign positive"]
+    CLEANUP["Rules and diagnostic route deleted"]
+    FINDING["Baseline duplicate: 1"]
+    TUNING["30-minute suppression"]
+    RESULT["Unexpected duplicates after re-test: 0"]
+
+    USER --> TESTS --> LOGS --> ROUTE --> LAW --> KQL --> INCIDENT --> SOAR --> ANALYST --> CLEANUP
+    SCOPE --> KQL
+    INCIDENT --> FINDING --> TUNING --> RESULT
+
+    classDef validated fill:#d1fae5,stroke:#047857,color:#064e3b;
+    classDef retired fill:#e5e7eb,stroke:#4b5563,color:#111827;
+    classDef tuned fill:#dbeafe,stroke:#1d4ed8,color:#1e3a8a;
+    class USER,TESTS,LOGS,LAW,SCOPE,KQL,INCIDENT,SOAR,ANALYST,FINDING validated;
+    class ROUTE,CLEANUP retired;
+    class TUNING,RESULT tuned;

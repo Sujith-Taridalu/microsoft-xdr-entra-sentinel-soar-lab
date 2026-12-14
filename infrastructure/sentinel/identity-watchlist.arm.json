@@ -1,0 +1,59 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Creates the fail-closed Microsoft Sentinel watchlist for the dedicated synthetic identity. Supply the real UPN only at deployment time."
+  },
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "defaultValue": "law-cross-siem-lab"
+    },
+    "watchlistAlias": {
+      "type": "string",
+      "defaultValue": "lab-identity-scope"
+    },
+    "syntheticUserPrincipalName": {
+      "type": "secureString",
+      "metadata": {
+        "description": "Normalized UPN of the dedicated synthetic P2 lab identity."
+      }
+    }
+  },
+  "variables": {
+    "watchlistId": "[guid(resourceGroup().id, parameters('workspaceName'), parameters('watchlistAlias'))]",
+    "rawContent": "[format('UserPrincipalName,AssetId,Scope\n{0},AST-ENTRA-P2-USER-001,synthetic-p2-identity', toLower(parameters('syntheticUserPrincipalName')))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.OperationalInsights/workspaces/providers/watchlists",
+      "apiVersion": "2025-09-01",
+      "name": "[format('{0}/Microsoft.SecurityInsights/{1}', parameters('workspaceName'), parameters('watchlistAlias'))]",
+      "properties": {
+        "displayName": "Lab Identity Scope",
+        "watchlistAlias": "[parameters('watchlistAlias')]",
+        "watchlistId": "[variables('watchlistId')]",
+        "provider": "Microsoft",
+        "source": "lab-identity-scope.csv",
+        "sourceType": "Local",
+        "contentType": "text/csv",
+        "numberOfLinesToSkip": 0,
+        "itemsSearchKey": "UserPrincipalName",
+        "description": "Fail-closed allowlist containing only the dedicated synthetic P2 lab identity.",
+        "labels": [
+          "synthetic",
+          "identity-detection",
+          "fail-closed"
+        ],
+        "defaultDuration": "P30D",
+        "rawContent": "[variables('rawContent')]"
+      }
+    }
+  ],
+  "outputs": {
+    "watchlistResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.OperationalInsights/workspaces/providers/watchlists', parameters('workspaceName'), 'Microsoft.SecurityInsights', parameters('watchlistAlias'))]"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+asset_id,asset_name,asset_type,platform,status,contains_real_data,notes
+AST-ENTRA-001,original-azure-tenant,identity_tenant,microsoft_entra,observed,false,Entra Free tenant containing the existing Azure subscription
+AST-ENTRA-P2-001,dedicated-p2-identity-tenant,identity_tenant,microsoft_entra,observed,false,Separate Student tenant with 25 P2 trial licenses; cancel-on-expiration verified 2026-08-08
+AST-ENTRA-USER-001,SOC Lab User 01,cloud_identity,microsoft_entra,observed,false,Dedicated standard user in the original Free tenant; no administrative role assigned
+AST-ENTRA-GROUP-001,SOC-LAB-IDENTITY-DETECTIONS,security_group,microsoft_entra,observed,false,Assigned group in the original Free tenant containing only its dedicated lab user
+AST-ENTRA-P2-USER-001,p2-synthetic-lab-user,cloud_identity,microsoft_entra,observed,false,Standard synthetic user with one P2 license and no administrative role; UPN excluded
+AST-ENTRA-P2-GROUP-001,p2-identity-detection-scope,security_group,microsoft_entra,observed,false,Dedicated non-role-assignable group containing only the synthetic P2 user
+AST-ENTRA-P2-OPS-001,p2-azure-operators,security_group,microsoft_entra,observed,false,Dedicated non-role-assignable operator group containing only the recovery administrator; Monitoring Contributor delegated only at rg-cross-siem-lab
+AST-SENTINEL-001,existing-lab-workspace,siem,microsoft_sentinel,observed,false,Cost-capped workspace in the original Azure tenant; 0.1 GB/day cap and 30-day retention verified; identifiers excluded
+AST-LIGHTHOUSE-001,cross-tenant-resource-delegation,access_boundary,azure_lighthouse,validated,false,Monitoring Contributor delegated only at rg-cross-siem-lab; P2 operator tenant saw one resource group and no billing data; identifiers excluded
+AST-SENTINEL-WATCHLIST-001,lab-identity-scope,identity_scope,microsoft_sentinel,validated,false,Fail-closed watchlist contains one item and one distinct synthetic identity; UPN excluded
+AST-ENTRA-ROUTE-001,bounded-entra-telemetry-route,diagnostic_setting,microsoft_entra,retired,false,Only AuditLogs and SignInLogs routed inside separately authorized bounded windows; deleted after each validation
+AST-ENDPOINT-001,disposable-windows-endpoint,endpoint,defender_for_endpoint,license_gated,false,Create only after a valid Defender license or trial
+AST-SOAR-001,incident-enrichment-automation,automation,microsoft_sentinel,validated,false,Native incident-triggered rule added a lab tag set Active status and created two analyst tasks; no playbook or disruptive action

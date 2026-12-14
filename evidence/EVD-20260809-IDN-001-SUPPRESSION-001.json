@@ -1,0 +1,91 @@
+{
+  "evidence_id": "EVD-20260809-IDN-001-SUPPRESSION-001",
+  "recorded_at_utc": "2026-08-09T01:44:45Z",
+  "artifact_type": "sanitized_identity_suppression_validation",
+  "related_record_ids": [
+    "IDN-001",
+    "SOAR-001",
+    "RUN-20260809-IDN-001-SUP-001",
+    "INC-IDN-001-SUP-001"
+  ],
+  "result": "validated_duplicate_suppression",
+  "authorization": {
+    "log_categories": [
+      "AuditLogs",
+      "SignInLogs"
+    ],
+    "maximum_route_duration_hours": 24,
+    "maximum_additional_cost_usd": 1.0,
+    "test_scope": "one synthetic non-admin identity"
+  },
+  "guardrails": {
+    "workspace_daily_cap_gb": 0.1,
+    "workspace_retention_days": 30,
+    "watchlist_distinct_identities": 1,
+    "other_log_categories_enabled": false,
+    "other_destinations_enabled": false,
+    "automatic_disruptive_actions_enabled": false
+  },
+  "test_sequence": {
+    "synthetic_failure_clusters": 2,
+    "failures_per_cluster": 3,
+    "total_synthetic_failed_signins": 6,
+    "detection_window_minutes": 10,
+    "failure_threshold": 3,
+    "first_cluster_first_event_utc": "2026-08-09T00:39:41.507Z",
+    "first_cluster_last_event_utc": "2026-08-09T00:42:28.456Z",
+    "first_cluster_exact_kql_rows": 1,
+    "second_cluster_first_event_utc": "2026-08-09T00:54:45.907Z",
+    "second_cluster_last_event_utc": "2026-08-09T00:55:07.068Z",
+    "second_cluster_exact_kql_rows": 1,
+    "qualifying_condition_remained_true_for_next_evaluation": true
+  },
+  "suppression": {
+    "query_frequency_minutes": 5,
+    "suppression_duration_minutes": 30,
+    "first_alert_created_utc": "2026-08-09T00:51:59.103Z",
+    "first_cluster_last_event_to_alert_seconds": 570.647,
+    "distinct_alerts_after_first_evaluation": 1,
+    "distinct_incidents_after_first_evaluation": 1,
+    "distinct_alerts_after_next_eligible_evaluation": 1,
+    "distinct_incidents_after_next_eligible_evaluation": 1,
+    "unexpected_duplicate_incidents": 0,
+    "verified_at_utc": "2026-08-09T00:58:25.378Z",
+    "passed": true
+  },
+  "incident_and_soar": {
+    "incident_created_utc": "2026-08-09T00:52:11Z",
+    "incident_created_time_precision": "portal display rounded to one second",
+    "severity": "Medium",
+    "status_changed_to_in_progress": true,
+    "tag_added": "LAB-AUTO-ENRICHED",
+    "automation_activity_completed": true,
+    "alert_correlated_to_incident": true,
+    "analyst_tasks_configured": 2,
+    "analyst_tasks_live_reverified_in_this_run": false,
+    "playbook_executed": false,
+    "identity_or_device_state_changed": false
+  },
+  "cleanup": {
+    "incident_closed": true,
+    "incident_classification": "benign_positive_suspicious_but_expected",
+    "analytics_rule_disabled_before_deletion": true,
+    "analytics_rule_deleted": true,
+    "automation_rule_deleted": true,
+    "diagnostic_setting_deleted": true,
+    "post_teardown_diagnostic_state": "No diagnostic settings defined",
+    "route_within_authorized_window": true
+  },
+  "cost": {
+    "exact_billed_cost_available": false,
+    "claim": "No exact cost claimed; the verified daily cap and authorized additional-cost ceiling remained in force."
+  },
+  "sanitization": {
+    "user_principal_names_removed": true,
+    "tenant_ids_removed": true,
+    "subscription_ids_removed": true,
+    "object_ids_removed": true,
+    "ip_addresses_removed": true,
+    "raw_logs_and_screenshots_excluded": true
+  }
+}

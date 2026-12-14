@@ -1,0 +1,9 @@
+simulation_id,detection_id,test_type,risk_level,cleanup_required,status,procedure_ref
+SIM-IDN-001-POS,IDN-001,positive,low,true,validated,simulations/IDN-001-controlled-signin-failures.md
+SIM-IDN-001-BEN,IDN-001,benign_control,low,true,validated,simulations/IDN-001-controlled-signin-failures.md
+SIM-IDN-002-POS,IDN-002,positive,medium,true,observed,simulations/IDN-002-temporary-role-assignment.md
+SIM-IDN-002-BEN,IDN-002,benign_control,low,true,observed,simulations/IDN-002-temporary-role-assignment.md
+SIM-EDR-001-POS,EDR-001,positive,low,true,license_gated,simulations/EDR-001-safe-powershell.md
+SIM-EDR-001-BEN,EDR-001,benign_control,low,true,license_gated,simulations/EDR-001-safe-powershell.md
+SIM-XDR-001-POS,XDR-001,positive,medium,true,license_gated,simulations/XDR-001-bounded-correlation.md
+SIM-XDR-001-BEN,XDR-001,benign_control,low,true,license_gated,simulations/XDR-001-bounded-correlation.md

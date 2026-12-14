@@ -1,0 +1,25 @@
+// IDN-001 v0.3.0 - live validated with positive, benign, and suppression controls.
+// Fail closed: only identities in the lab-identity-scope watchlist are eligible.
+let DetectionWindow = 10m;
+let FailureThreshold = 3;
+let LabIdentities =
+    _GetWatchlist("lab-identity-scope")
+    | summarize by NormalizedUser = tolower(tostring(SearchKey));
+SigninLogs
+| where TimeGenerated >= ago(DetectionWindow)
+| where tostring(ResultType) != "0"
+| where isnotempty(UserPrincipalName)
+| extend NormalizedUser = tolower(UserPrincipalName)
+| lookup kind=inner LabIdentities on NormalizedUser
+| summarize
+    FailureCount = count(),
+    DistinctSourceIPs = dcount(IPAddress),
+    Applications = make_set(AppDisplayName, 5),
+    ResultCodes = make_set(tostring(ResultType), 5),
+    FirstSeen = min(TimeGenerated),
+    LastSeen = max(TimeGenerated)
+  by UserPrincipalName, NormalizedUser
+| where FailureCount >= FailureThreshold
+| extend AccountCustomEntity = UserPrincipalName
+| project FirstSeen, LastSeen, UserPrincipalName, FailureCount,
+          DistinctSourceIPs, Applications, ResultCodes, AccountCustomEntity

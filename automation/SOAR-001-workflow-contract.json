@@ -1,0 +1,41 @@
+{
+  "automation_id": "SOAR-001",
+  "status": "validated",
+  "trigger": {
+    "platform": "microsoft_sentinel",
+    "event": "incident_created_or_updated",
+    "required_title_prefix": "LAB-"
+  },
+  "automatic_actions": [
+    "validate_lab_scope",
+    "add_lab_auto_enriched_tag",
+    "add_investigation_tasks",
+    "set_lab_incident_active"
+  ],
+  "prohibited_automatic_actions": [
+    "disable_identity",
+    "revoke_sessions",
+    "reset_password",
+    "isolate_device",
+    "delete_resource"
+  ],
+  "fail_closed": true,
+  "human_approval_required_for_state_change": true,
+  "deployable_template_present": true,
+  "implementation": {
+    "version": "0.1.0",
+    "platform": "microsoft_sentinel_automation_rule",
+    "template": "infrastructure/sentinel/idn-001-soar.arm.json",
+    "logic_app_required": false,
+    "expires_automatically": true
+  },
+  "live_validation": {
+    "tag_added": true,
+    "incident_set_active": true,
+    "analyst_tasks_created": 2,
+    "playbook_executed": false,
+    "disruptive_actions_executed": false,
+    "cleanup_verified": true,
+    "evidence_ref": "evidence/EVD-20260808-IDN-001-SOAR-001.json"
+  }
+}

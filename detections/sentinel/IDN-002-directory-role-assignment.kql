@@ -1,0 +1,33 @@
+// IDN-002 v0.3.0 - late-arrival-safe live-validation candidate.
+// Fail closed: only identities in the lab-identity-scope watchlist are eligible.
+let LabIdentities =
+    _GetWatchlist("lab-identity-scope")
+    | summarize by NormalizedTarget = tolower(tostring(SearchKey));
+AuditLogs
+| where TimeGenerated >= ago(2h)
+| where ingestion_time() >= ago(10m)
+| where Category =~ "RoleManagement"
+| where OperationName in~ ("Add member to role", "Add eligible member to role")
+| mv-expand TargetResource = TargetResources
+| extend
+    TargetType = tostring(TargetResource.type),
+    TargetUser = tostring(TargetResource.userPrincipalName),
+    TargetDisplayName = tostring(TargetResource.displayName),
+    ModifiedProperties = TargetResource.modifiedProperties
+| mv-expand ModifiedProperty = ModifiedProperties
+| extend
+    PropertyName = tostring(ModifiedProperty.displayName),
+    NewValue = trim('"', tostring(ModifiedProperty.newValue))
+| summarize
+    TargetUser = anyif(TargetUser, TargetType =~ "User"),
+    TargetDisplayName = anyif(TargetDisplayName, TargetType =~ "User"),
+    AssignedRole = anyif(NewValue, PropertyName =~ "Role.DisplayName"),
+    Result = any(Result),
+    InitiatedBy = any(tostring(InitiatedBy.user.userPrincipalName))
+  by CorrelationId, OperationName, TimeGenerated
+| extend NormalizedTarget = tolower(TargetUser)
+| lookup kind=inner LabIdentities on NormalizedTarget
+| extend AccountCustomEntity = TargetUser
+| project TimeGenerated, OperationName, InitiatedBy, TargetUser,
+          TargetDisplayName, AssignedRole, Result, CorrelationId,
+          AccountCustomEntity

@@ -1,0 +1,53 @@
+{
+  "evidence_id": "EVD-20260808-ENTRA-LOG-001",
+  "recorded_at_utc": "2026-08-08T20:52:47Z",
+  "artifact_type": "sanitized_identity_telemetry_validation",
+  "related_record_id": "AST-ENTRA-ROUTE-001",
+  "result": "validated_and_retired",
+  "authorization": {
+    "categories": [
+      "AuditLogs",
+      "SignInLogs"
+    ],
+    "maximum_route_duration_hours": 24,
+    "maximum_additional_cost_usd": 1.0,
+    "test_scope": "synthetic identities only"
+  },
+  "guardrails": {
+    "workspace_daily_cap_gb": 0.1,
+    "workspace_retention_days": 30,
+    "other_log_categories_enabled": false,
+    "other_destinations_enabled": false
+  },
+  "validation": {
+    "audit_log_records_observed": 5,
+    "sign_in_log_records_observed": 5,
+    "watchlist_items": 1,
+    "watchlist_distinct_identities": 1,
+    "watchlist_scoped_failed_signins": 2,
+    "idn_001_threshold": 3,
+    "idn_001_live_detection_validated": false,
+    "idn_002_tested": false,
+    "soar_tested": false
+  },
+  "teardown": {
+    "diagnostic_setting_deleted": true,
+    "post_teardown_state": "No diagnostic settings defined",
+    "route_active_under_one_hour": false,
+    "route_duration_minutes": 73.85,
+    "route_within_authorized_24_hours": true
+  },
+  "cost": {
+    "exact_billed_cost_available": false,
+    "usage_table_identity_result": "not yet available",
+    "claim": "No exact cost claimed; scope remained bounded by the verified daily cap and the authorized ceiling."
+  },
+  "sanitization": {
+    "user_principal_names_removed": true,
+    "tenant_ids_removed": true,
+    "subscription_ids_removed": true,
+    "object_ids_removed": true,
+    "ip_addresses_removed": true,
+    "raw_logs_and_screenshots_excluded": true
+  }
+}

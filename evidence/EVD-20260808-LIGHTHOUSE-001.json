@@ -1,0 +1,39 @@
+{
+  "evidence_id": "EVD-20260808-LIGHTHOUSE-001",
+  "recorded_at_utc": "2026-08-08T19:13:37Z",
+  "artifact_type": "sanitized_cross_tenant_access_validation",
+  "related_record_id": "AST-LIGHTHOUSE-001",
+  "result": "validated",
+  "deployment": {
+    "service": "Azure Lighthouse",
+    "delegated_scope_type": "resource_group",
+    "delegated_scope_name": "rg-cross-siem-lab",
+    "principal_type": "dedicated_operator_security_group",
+    "role": "Monitoring Contributor",
+    "owner_granted": false,
+    "user_access_administrator_granted": false,
+    "subscription_transfer_performed": false
+  },
+  "verification": {
+    "managing_tenant_resource_group_count": 1,
+    "delegated_resource_group_visible": true,
+    "log_analytics_workspace_visible": true,
+    "subscription_billing_data_access": "denied",
+    "cross_tenant_log_routing_validated": false
+  },
+  "engineering_notes": {
+    "attempt_count": 3,
+    "corrected_failure_modes": [
+      "nested template evaluated a resource-group function at subscription scope",
+      "nested template parameter evaluated in the outer scope"
+    ],
+    "final_correction": "inner expression-evaluation scope with a deterministic assignment name"
+  },
+  "sanitization": {
+    "tenant_ids_removed": true,
+    "subscription_ids_removed": true,
+    "principal_object_ids_removed": true,
+    "deployment_and_correlation_ids_removed": true,
+    "raw_portal_output_excluded": true
+  }
+}

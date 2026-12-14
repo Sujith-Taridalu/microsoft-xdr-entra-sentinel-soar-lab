@@ -1,0 +1,3 @@
+automation_id,name,trigger,status,automatic_actions,human_approval_required,disruptive_actions,evidence_ref
+SOAR-001,Safe incident enrichment,LAB-prefixed Sentinel incident,validated,tag+active_status+two_investigation_tasks,true,none,evidence/EVD-20260809-IDN-001-SUPPRESSION-001.json
+SOAR-002,Approval-gated containment,manual incident action,planned,validate_scope+record_approval,true,disable_test_user+revoke_test_sessions+isolate_disposable_device,

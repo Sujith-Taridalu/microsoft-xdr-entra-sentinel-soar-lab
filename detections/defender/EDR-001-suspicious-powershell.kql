@@ -1,0 +1,11 @@
+// EDR-001 v0.1.0 - LICENSE GATED and unvalidated.
+// Run in Defender Advanced Hunting only after the endpoint is legitimately onboarded.
+DeviceProcessEvents
+| where Timestamp >= ago(1h)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| extend NormalizedCommandLine = tolower(ProcessCommandLine)
+| where NormalizedCommandLine has_any ("-encodedcommand", " -enc ", "frombase64string")
+| project Timestamp, DeviceId, DeviceName, AccountUpn, FileName,
+          ProcessCommandLine, InitiatingProcessFileName,
+          InitiatingProcessCommandLine, SHA1, ReportId
+

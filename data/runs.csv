@@ -1,0 +1,6 @@
+run_id,simulation_id,test_type,platform,started_at_utc,ended_at_utc,status,cleanup_verified,evidence_ref
+RUN-20260808-IDN-001-BEN-001,SIM-IDN-001-BEN,benign_control,microsoft_sentinel,2026-08-08T21:34:50.349Z,2026-08-08T21:34:50.349Z,validated,true,evidence/EVD-20260808-IDN-001-SOAR-001.json
+RUN-20260808-IDN-001-POS-001,SIM-IDN-001-POS,positive,microsoft_sentinel,2026-08-08T21:51:39.289Z,2026-08-08T21:55:04.058Z,validated,true,evidence/EVD-20260808-IDN-001-SOAR-001.json
+RUN-20260809-IDN-001-SUP-001,SIM-IDN-001-POS,suppression_control,microsoft_sentinel,2026-08-09T00:39:41.507Z,2026-08-09T00:58:25.378Z,validated,true,evidence/EVD-20260809-IDN-001-SUPPRESSION-001.json
+RUN-20260809-IDN-002-POS-001,SIM-IDN-002-POS,positive_attempt_no_downstream_delivery,microsoft_sentinel,2026-08-09T03:42:53Z,2026-08-09T20:55:11Z,observed,true,evidence/EVD-20260809-IDN-002-ATTEMPT-001.json
+RUN-20260809-IDN-002-BEN-001,SIM-IDN-002-BEN,removal_control_no_downstream_delivery,microsoft_sentinel,2026-08-09T03:49:09Z,2026-08-09T20:55:11Z,observed,true,evidence/EVD-20260809-IDN-002-ATTEMPT-001.json

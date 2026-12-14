@@ -1,0 +1,166 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "workspaceName": {
+      "type": "string",
+      "defaultValue": "law-cross-siem-lab"
+    },
+    "alertRuleId": {
+      "type": "string",
+      "defaultValue": "d11c06db-2339-4f5f-bdc4-ec70ae215e02"
+    },
+    "automationRuleId": {
+      "type": "string",
+      "defaultValue": "e3e8ecee-3963-4386-8b8f-ce9a739f2671"
+    },
+    "automationExpirationUtc": {
+      "type": "string",
+      "defaultValue": "2026-08-10T00:00:00Z"
+    }
+  },
+  "variables": {
+    "analyticsRuleResourceId": "[resourceId('Microsoft.OperationalInsights/workspaces/providers/alertRules', parameters('workspaceName'), 'Microsoft.SecurityInsights', parameters('alertRuleId'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.SecurityInsights/alertRules",
+      "apiVersion": "2025-09-01",
+      "name": "[parameters('alertRuleId')]",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspaceName'))]",
+      "kind": "Scheduled",
+      "properties": {
+        "displayName": "LAB- IDN-002 Directory Role Assignment",
+        "description": "Detects a directory-role assignment involving an identity explicitly listed in the synthetic lab watchlist.",
+        "enabled": true,
+        "severity": "High",
+        "query": "let LabIdentities =\n    _GetWatchlist(\"lab-identity-scope\")\n    | summarize by NormalizedTarget = tolower(tostring(SearchKey));\nAuditLogs\n| where TimeGenerated >= ago(2h)\n| where ingestion_time() >= ago(10m)\n| where Category =~ \"RoleManagement\"\n| where OperationName in~ (\"Add member to role\", \"Add eligible member to role\")\n| mv-expand TargetResource = TargetResources\n| extend\n    TargetType = tostring(TargetResource.type),\n    TargetUser = tostring(TargetResource.userPrincipalName),\n    TargetDisplayName = tostring(TargetResource.displayName),\n    ModifiedProperties = TargetResource.modifiedProperties\n| mv-expand ModifiedProperty = ModifiedProperties\n| extend\n    PropertyName = tostring(ModifiedProperty.displayName),\n    NewValue = trim('\"', tostring(ModifiedProperty.newValue))\n| summarize\n    TargetUser = anyif(TargetUser, TargetType =~ \"User\"),\n    TargetDisplayName = anyif(TargetDisplayName, TargetType =~ \"User\"),\n    AssignedRole = anyif(NewValue, PropertyName =~ \"Role.DisplayName\"),\n    Result = any(Result),\n    InitiatedBy = any(tostring(InitiatedBy.user.userPrincipalName))\n  by CorrelationId, OperationName, TimeGenerated\n| extend NormalizedTarget = tolower(TargetUser)\n| lookup kind=inner LabIdentities on NormalizedTarget\n| extend AccountCustomEntity = TargetUser\n| project TimeGenerated, OperationName, InitiatedBy, TargetUser, TargetDisplayName, AssignedRole, Result, CorrelationId, AccountCustomEntity",
+        "queryFrequency": "PT5M",
+        "queryPeriod": "PT2H",
+        "triggerOperator": "GreaterThan",
+        "triggerThreshold": 0,
+        "suppressionEnabled": true,
+        "suppressionDuration": "PT30M",
+        "tactics": [
+          "Persistence",
+          "PrivilegeEscalation"
+        ],
+        "techniques": [
+          "T1098"
+        ],
+        "customDetails": {
+          "AssignedRole": "AssignedRole",
+          "InitiatedBy": "InitiatedBy",
+          "CorrelationId": "CorrelationId"
+        },
+        "entityMappings": [
+          {
+            "entityType": "Account",
+            "fieldMappings": [
+              {
+                "identifier": "FullName",
+                "columnName": "TargetUser"
+              }
+            ]
+          }
+        ],
+        "eventGroupingSettings": {
+          "aggregationKind": "SingleAlert"
+        },
+        "incidentConfiguration": {
+          "createIncident": true,
+          "groupingConfiguration": {
+            "enabled": false,
+            "reopenClosedIncident": false,
+            "lookbackDuration": "PT1H",
+            "matchingMethod": "AllEntities",
+            "groupByEntities": [],
+            "groupByAlertDetails": [],
+            "groupByCustomDetails": []
+          }
+        }
+      }
+    },
+    {
+      "type": "Microsoft.SecurityInsights/automationRules",
+      "apiVersion": "2024-03-01",
+      "name": "[parameters('automationRuleId')]",
+      "scope": "[format('Microsoft.OperationalInsights/workspaces/{0}', parameters('workspaceName'))]",
+      "dependsOn": [
+        "[variables('analyticsRuleResourceId')]"
+      ],
+      "properties": {
+        "displayName": "LAB- SOAR-001 Privileged Identity Triage",
+        "order": 1,
+        "triggeringLogic": {
+          "isEnabled": true,
+          "expirationTimeUtc": "[parameters('automationExpirationUtc')]",
+          "triggersOn": "Incidents",
+          "triggersWhen": "Created",
+          "conditions": [
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentRelatedAnalyticRuleIds",
+                "operator": "Contains",
+                "propertyValues": [
+                  "[variables('analyticsRuleResourceId')]"
+                ]
+              }
+            },
+            {
+              "conditionType": "Property",
+              "conditionProperties": {
+                "propertyName": "IncidentTitle",
+                "operator": "Contains",
+                "propertyValues": [
+                  "LAB- IDN-002"
+                ]
+              }
+            }
+          ]
+        },
+        "actions": [
+          {
+            "order": 1,
+            "actionType": "ModifyProperties",
+            "actionConfiguration": {
+              "status": "Active",
+              "labels": [
+                {
+                  "labelName": "LAB-AUTO-ENRICHED"
+                }
+              ]
+            }
+          },
+          {
+            "order": 2,
+            "actionType": "AddIncidentTask",
+            "actionConfiguration": {
+              "title": "Validate privileged-role assignment approval",
+              "description": "Confirm the target remains a scoped synthetic identity and verify the actor, role, timestamp, and approval record. Do not perform an automatic identity state change."
+            }
+          },
+          {
+            "order": 3,
+            "actionType": "AddIncidentTask",
+            "actionConfiguration": {
+              "title": "Verify Directory Readers rollback",
+              "description": "Confirm the temporary role is removed, record the removal correlation identifier privately, and verify the final role state matches the pre-test baseline."
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "outputs": {
+    "analyticsRuleResourceId": {
+      "type": "string",
+      "value": "[variables('analyticsRuleResourceId')]"
+    },
+    "automationRuleResourceId": {
+      "type": "string",
+      "value": "[resourceId('Microsoft.OperationalInsights/workspaces/providers/automationRules', parameters('workspaceName'), 'Microsoft.SecurityInsights', parameters('automationRuleId'))]"
+    }
+  }
+}

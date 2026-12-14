@@ -1,0 +1,25 @@
+// XDR-001 v0.1.0 - LICENSE GATED and unvalidated.
+// Requires Entra and Defender XDR tables in the Sentinel query experience.
+let CorrelationWindow = 30m;
+let IdentitySignals =
+    SigninLogs
+    | where TimeGenerated >= ago(CorrelationWindow)
+    | where tostring(ResultType) != "0"
+    | summarize FailedSignins=count(), FirstIdentityEvent=min(TimeGenerated),
+                LastIdentityEvent=max(TimeGenerated)
+      by NormalizedUser=tolower(UserPrincipalName)
+    | where FailedSignins >= 3;
+let EndpointSignals =
+    DeviceProcessEvents
+    | where Timestamp >= ago(CorrelationWindow)
+    | where FileName in~ ("powershell.exe", "pwsh.exe")
+    | extend NormalizedCommandLine=tolower(ProcessCommandLine)
+    | where NormalizedCommandLine has_any ("-encodedcommand", " -enc ", "frombase64string")
+    | project EndpointTime=Timestamp, DeviceId, DeviceName,
+              NormalizedUser=tolower(AccountUpn), ReportId;
+IdentitySignals
+| join kind=innerunique EndpointSignals on NormalizedUser
+| where EndpointTime between (FirstIdentityEvent .. LastIdentityEvent + CorrelationWindow)
+| project NormalizedUser, FailedSignins, FirstIdentityEvent,
+          LastIdentityEvent, EndpointTime, DeviceId, DeviceName, ReportId
+

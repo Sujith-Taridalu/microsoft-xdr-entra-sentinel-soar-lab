@@ -1,0 +1,57 @@
+flowchart LR
+    subgraph P2Tenant["Tenant A - dedicated Entra ID P2 identity lab"]
+        USERS["Synthetic P2 lab users"]
+        AUTH["Authentication and role-change simulations"]
+        USERS --> AUTH
+        AUTH --> ENTRALOGS["SigninLogs and AuditLogs"]
+        ROUTE["Bounded Entra diagnostic setting"]
+        ENTRALOGS --> ROUTE
+    end
+
+    subgraph AzureTenant["Tenant B - existing Azure lab subscription"]
+        OPERATORS["P2 lab operator group"]
+        LIGHTHOUSE["Azure Lighthouse - resource-group management scope"]
+        WATCHLIST["Sentinel watchlist: lab-identity-scope"]
+        LAW["Cost-capped Log Analytics workspace"]
+        SENTINEL["Cost-capped Microsoft Sentinel workspace"]
+        OPERATORS -. management plane .-> LIGHTHOUSE
+        LIGHTHOUSE -. Monitoring Contributor .-> SENTINEL
+        LAW --> SENTINEL
+        WATCHLIST --> SENTINEL
+    end
+
+    ROUTE -->|telemetry plane| LAW
+
+    subgraph Endpoint["Endpoint plane - license gated"]
+        VM["Disposable Windows endpoint"]
+        SIM["Safe PowerShell / EICAR controls"]
+        SIM --> VM
+        VM --> MDE["Defender for Endpoint sensor"]
+    end
+
+    subgraph Detection["Detection and investigation"]
+        MDE --> XDR["Microsoft Defender XDR"]
+        XDR --> SENTINEL
+        SENTINEL --> INCIDENT["Identity, endpoint, or combined incident"]
+    end
+
+    subgraph SOAR["Human-governed SOAR"]
+        INCIDENT --> RULE["Sentinel automation rule"]
+        RULE --> PLAYBOOK["SOAR-001 safe enrichment"]
+        PLAYBOOK --> TASKS["Tags, entities, task, comment"]
+        TASKS --> APPROVAL{"Analyst approval recorded?"}
+        APPROVAL -->|No| HOLD["Investigate / hold"]
+        APPROVAL -->|Yes - identity| IDACTION["Disable test user / revoke sessions"]
+        APPROVAL -->|Yes - endpoint| DEVICEACTION["Isolate disposable endpoint"]
+        IDACTION --> RESTORE["Verify and restore"]
+        DEVICEACTION --> RESTORE
+    end
+
+    RESTORE --> EVIDENCE["Sanitized evidence + UTC metrics + CI"]
+
+    classDef validated fill:#d1fae5,stroke:#047857,color:#064e3b;
+    classDef planned fill:#fef3c7,stroke:#b45309,color:#78350f;
+    classDef retired fill:#e5e7eb,stroke:#4b5563,color:#111827;
+    class USERS,AUTH,ENTRALOGS,OPERATORS,LIGHTHOUSE,WATCHLIST,LAW,SENTINEL,INCIDENT,RULE,PLAYBOOK,TASKS,HOLD,EVIDENCE validated;
+    class ROUTE retired;
+    class VM,SIM,MDE,XDR,APPROVAL,IDACTION,DEVICEACTION,RESTORE planned;
