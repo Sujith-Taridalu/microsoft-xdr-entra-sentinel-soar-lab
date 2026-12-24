@@ -32,7 +32,7 @@ identity security, XDR correlation, and human-governed SOAR.
 Start with the
 [`IDN-001 analyst case`](incident-cases/IDN-001-REPEATED-FAILED-SIGNINS.md),
 then use the [`portfolio walkthrough`](docs/11-portfolio-walkthrough.md) for a
-short interview-ready explanation. Every number above traces to sanitized,
+short explanation. Every number above traces to sanitized,
 hash-verified evidence; planned and license-gated work is kept separate.
 
 ## Portfolio question
@@ -193,7 +193,7 @@ infrastructure/      Parameterized Azure Lighthouse deployment and rollback
 - Automatic steps may tag, assign, create tasks, add comments, and enrich.
 - Account disablement, session revocation, password reset, or device isolation
   requires a human approval record and a tested rollback path.
-- A target is never presented as a result. Resume metrics come only from
+- A target is never presented as a result. Reported metrics come only from
   validated evidence.
 
 ## Next implementation checkpoint

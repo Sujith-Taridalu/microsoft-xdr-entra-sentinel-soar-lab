@@ -19,7 +19,7 @@ evidence, added 30-minute suppression, and re-tested it live. The signal stayed
 positive while unexpected duplicates changed from one to zero. Everything was
 then torn down, and public evidence was sanitized and hash-verified.
 
-## What I would show an interviewer
+## Where to look
 
 1. [`README.md`](../README.md) for the trust boundaries and validated-results table.
 2. [`IDN-001 incident case`](../incident-cases/IDN-001-REPEATED-FAILED-SIGNINS.md) for the analyst workflow.
@@ -28,7 +28,7 @@ then torn down, and public evidence was sanitized and hash-verified.
 5. [`Sanitized evidence index`](../evidence/index.csv) for traceability.
 6. [`Contract tests`](../tests/test_project_contracts.py) for claim and safety enforcement.
 
-## Design questions I can answer
+## Design questions
 
 ### Why use an inner watchlist lookup?
 

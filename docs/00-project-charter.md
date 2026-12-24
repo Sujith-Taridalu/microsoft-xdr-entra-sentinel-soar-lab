@@ -9,8 +9,8 @@ enrichment, and requires an analyst decision before containment.
 ## Why this is a separate project
 
 The Cross-SIEM Windows project proves telemetry engineering and equivalent
-detection logic across Wazuh and Sentinel. This project adds a different hiring
-signal: Microsoft-native identity, EDR/XDR investigation, and SOAR operations.
+detection logic across Wazuh and Sentinel. This project adds a different
+focus: Microsoft-native identity, EDR/XDR investigation, and SOAR operations.
 
 ## In scope
 
@@ -36,6 +36,5 @@ signal: Microsoft-native identity, EDR/XDR investigation, and SOAR operations.
 ## Claim boundary
 
 Files labeled `planned` or `draft` show engineering preparation. They are not
-resume evidence. Only rows labeled `validated`, backed by a public evidence ID
+results. Only rows labeled `validated`, backed by a public evidence ID
 and passing tests, can support a result claim.
-

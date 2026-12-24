@@ -84,7 +84,7 @@ contain a personal, employer, school, friend, or production account.
   with zero active roles, and the temporary route and both Sentinel rules were
   deleted.
 
-These remain targets, not resume claims.
+These remain targets, not results.
 
 ## Prepared delegation boundary
 
